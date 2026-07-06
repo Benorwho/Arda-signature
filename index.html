@@ -2,54 +2,259 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Arda Signature Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arda Signature Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #EDEADC; padding: 40px; display: flex; justify-content: center; }
-  .container { display: flex; gap: 40px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 900px; width: 100%; flex-wrap: wrap; }
-  .controls { flex: 1; min-width: 300px; }
-  .preview-pane { flex: 1; min-width: 350px; border-left: 2px solid #eee; padding-left: 40px; }
-  h2 { margin-top: 0; color: #333; }
-  .field-group { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; border: 1px solid #e0e0e0; }
-  .field-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .field-header input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
-  .field-header label { font-weight: 700; font-size: 14px; color: #333; cursor: pointer; margin: 0; }
-  .field-content { margin-left: 28px; }
-  .field-content.disabled { opacity: 0.4; pointer-events: none; }
-  label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; color: #666; }
-  input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
-  button { margin-top: 25px; background: #000; color: #fff; border: none; padding: 15px 25px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; width: 100%; transition: opacity 0.2s; }
-  button:hover { opacity: 0.8; }
-  .note { font-size: 12px; color: #888; margin-top: 10px; line-height: 1.4; }
-  .error { color: #d32f2f; font-size: 12px; margin-top: 5px; }
-  .success { color: #4CAF50; font-size: 12px; margin-top: 5px; }
-  #imageUpload { padding: 8px; }
-  .image-option { margin-top: 10px; }
-  .image-option input[type="radio"] { width: auto; margin-right: 8px; }
-  .image-option label { display: inline; font-weight: normal; }
-  #customWAText, #customLinkedInText { margin-top: 10px; }
-  ::selection { background: #dcdcdc; }
-  .basic-fields { margin-bottom: 20px; }
-  .basic-fields label { font-weight: 600; font-size: 13px; color: #666; }
+  :root {
+    --bg: #F6F4EC;          /* Text & background 4 */
+    --surface: #FAFBF5;     /* Text & background 2 */
+    --ink: #3A3230;         /* Text & background 1 */
+    --ink-soft: #6E635E;
+    --maroon: #451E28;      /* Text & background 3 */
+    --gold: #C09826;        /* Accent 5 */
+    --gold-soft: #FFE283;   /* Accent 1 */
+    --cream: #FFF9CC;       /* Accent 2 */
+    --sand: #EDEADC;        /* Accent 4 */
+    --mist: #E4EDF0;        /* Accent 6 */
+    --steel: #A3AEBF;       /* Accent 3 */
+    --border: #E0DAC8;
+    --radius: 14px;
+    --shadow: 0 12px 32px rgba(58, 50, 48, 0.10);
+  }
+  [data-theme="dark"] {
+    --bg: #2E2826;
+    --surface: #3A3230;
+    --ink: #FAFBF5;
+    --ink-soft: #C9BFB6;
+    --border: #52483F;
+    --sand: #453C37;
+    --mist: #453C37;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 20px 60px;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  ::selection { background: var(--gold-soft); color: #3A3230; }
+
+  .topbar {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 28px 4px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: var(--maroon);
+    color: var(--gold-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 20px; letter-spacing: 0.5px;
+  }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+  .theme-toggle {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font: 600 13px 'Inter', sans-serif;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .theme-toggle:hover { border-color: var(--gold); }
+
+  .layout {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .controls { flex: 1 1 380px; min-width: 320px; }
+  .preview-pane { flex: 1 1 420px; min-width: 340px; position: sticky; top: 20px; }
+  @media (max-width: 820px) { .preview-pane { position: static; } }
+
+  .step-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .step-label::after { content: ""; width: 34px; height: 2px; background: var(--gold); border-radius: 2px; }
+
+  h2 { margin: 0 0 18px; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+
+  label { display: block; margin-top: 12px; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); }
+  input[type="text"], select {
+    width: 100%; padding: 11px 12px; margin-top: 6px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font: 500 14px 'Inter', sans-serif;
+    background: var(--bg); color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none; border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+  [data-theme="dark"] input[type="text"]:focus,
+  [data-theme="dark"] select:focus { box-shadow: 0 0 0 3px rgba(192, 152, 38, 0.35); }
+  input::placeholder { color: var(--steel); }
+
+  .row-2 { display: flex; gap: 12px; }
+  .row-2 > div { flex: 1; }
+  .row-2 .cc { flex: 0 0 128px; }
+
+  .field-group {
+    margin-top: 16px; padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .field-header { display: flex; align-items: center; gap: 12px; }
+  .field-header label:not(.switch) { margin: 0; font-weight: 700; font-size: 13.5px; color: var(--ink); cursor: pointer; flex: 1; }
+  .field-content { margin-top: 4px; }
+  .field-content.disabled { opacity: 0.35; pointer-events: none; }
+
+  /* Toggle switch */
+  .switch { position: relative; display: inline-block; flex: 0 0 38px; width: 38px; height: 22px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: var(--steel); border-radius: 999px; transition: background 0.2s ease;
+  }
+  .slider::before {
+    content: ""; position: absolute; height: 16px; width: 16px;
+    left: 3px; top: 3px; background: #FAFBF5; border-radius: 50%;
+    transition: transform 0.2s ease;
+  }
+  .switch input:checked + .slider { background: var(--gold); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+  .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px var(--gold-soft); }
+
+  .image-option { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .image-option input[type="radio"] { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+  .image-option label { margin: 0; display: inline; font-weight: 500; font-size: 13px; color: var(--ink); cursor: pointer; }
+  #imageUpload { margin-top: 10px; font: 500 13px 'Inter', sans-serif; color: var(--ink-soft); width: 100%; }
+
+  .note { font-size: 12px; color: var(--ink-soft); margin-top: 10px; line-height: 1.5; }
+  .error { color: #B3261E; font-size: 12px; }
+  .success { color: #3E7A3A; font-size: 12px; }
+  [data-theme="dark"] .error { color: #FF8A80; }
+  [data-theme="dark"] .success { color: #9CCC9C; }
+
+  .actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .btn {
+    border: none; border-radius: 9px; cursor: pointer;
+    font: 700 15px 'Inter', sans-serif;
+    padding: 14px 22px; width: 100%;
+    transition: filter 0.15s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-primary { background: var(--maroon); color: var(--gold-soft); }
+  .btn-primary.copied { background: var(--gold); color: #3A3230; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-secondary {
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--border); font-weight: 600; font-size: 13px; padding: 11px 14px;
+  }
+  .btn-secondary:hover { border-color: var(--gold); filter: none; }
+  .btn-ghost {
+    background: none; border: none; padding: 6px 0; width: auto;
+    font: 600 12px 'Inter', sans-serif; color: var(--ink-soft);
+    cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .btn-ghost:hover { color: var(--gold); }
+
+  .preview-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .swatches { display: flex; gap: 6px; align-items: center; }
+  .swatches span { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); margin-right: 4px; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+    border: 2px solid var(--border); padding: 0;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+
+  #previewSurface {
+    border: 1px dashed var(--steel);
+    border-radius: 10px;
+    padding: 26px;
+    overflow-x: auto;
+    transition: background 0.2s ease;
+  }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="controls">
-    <h2>1. Enter Details</h2>
-    
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">A</div>
+    <div>
+      <h1>Arda Signature Studio</h1>
+      <p>Branded email signatures for Arda Biomaterials</p>
+    </div>
+  </div>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">◐ Dark mode</button>
+</header>
+
+<div class="layout">
+  <div class="card controls">
+    <div class="step-label">Step 1</div>
+    <h2>Enter your details</h2>
+
     <div class="basic-fields">
-      <label>Full Name</label>
+      <label for="inputName">Full name</label>
       <input type="text" id="inputName" placeholder="e.g. Benyamin Asgharnezhad" oninput="updateSignature()">
-      
-      <label>Job Title</label>
-      <input type="text" id="inputTitle" placeholder="e.g. Process Engineer" oninput="updateSignature()">
+
+      <div class="row-2">
+        <div>
+          <label for="inputTitle">Job title</label>
+          <input type="text" id="inputTitle" placeholder="e.g. Process Engineer" oninput="updateSignature()">
+        </div>
+        <div>
+          <label for="inputCompany">Company</label>
+          <input type="text" id="inputCompany" placeholder="Arda Biomaterials" oninput="updateSignature()">
+        </div>
+      </div>
+
+      <label for="inputPronouns">Pronouns <span style="font-weight:400">(optional)</span></label>
+      <input type="text" id="inputPronouns" placeholder="e.g. he/him" oninput="updateSignature()">
     </div>
 
     <div class="field-group">
       <div class="field-header">
-        <input type="checkbox" id="showSub" checked onchange="toggleField('sub')">
-        <label for="showSub">Secondary Role / Tagline</label>
+        <label class="switch"><input type="checkbox" id="showSub" checked onchange="toggleField('sub')"><span class="slider"></span></label>
+        <label for="showSub">Secondary role / tagline</label>
       </div>
       <div class="field-content" id="subContent">
         <input type="text" id="inputSub" placeholder="e.g. Research Assistant, UCL" oninput="updateSignature()">
@@ -58,8 +263,8 @@
 
     <div class="field-group">
       <div class="field-header">
-        <input type="checkbox" id="showEmail" checked onchange="toggleField('email')">
-        <label for="showEmail">Email Address</label>
+        <label class="switch"><input type="checkbox" id="showEmail" checked onchange="toggleField('email')"><span class="slider"></span></label>
+        <label for="showEmail">Email address</label>
       </div>
       <div class="field-content" id="emailContent">
         <input type="text" id="inputEmail" placeholder="name@arda.bio" oninput="updateSignature()">
@@ -68,361 +273,561 @@
 
     <div class="field-group">
       <div class="field-header">
-        <input type="checkbox" id="showMobile" checked onchange="toggleField('mobile')">
-        <label for="showMobile">Mobile Number</label>
+        <label class="switch"><input type="checkbox" id="showMobile" checked onchange="toggleField('mobile')"><span class="slider"></span></label>
+        <label for="showMobile">Mobile number</label>
       </div>
       <div class="field-content" id="mobileContent">
-        <input type="text" id="inputPhone" placeholder="07123 456789" oninput="updateSignature()">
+        <div class="row-2">
+          <div class="cc">
+            <label for="countryCode">Country code</label>
+            <select id="countryCode" onchange="updateSignature()">
+              <option value="44" selected>🇬🇧 +44</option>
+              <option value="1">🇺🇸 +1</option>
+              <option value="353">🇮🇪 +353</option>
+              <option value="31">🇳🇱 +31</option>
+              <option value="49">🇩🇪 +49</option>
+              <option value="33">🇫🇷 +33</option>
+              <option value="41">🇨🇭 +41</option>
+              <option value="971">🇦🇪 +971</option>
+              <option value="98">🇮🇷 +98</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputPhone">Number</label>
+            <input type="text" id="inputPhone" placeholder="07123 456789" oninput="updateSignature()">
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="field-group">
       <div class="field-header">
-        <input type="checkbox" id="showWhatsApp" checked onchange="toggleField('WhatsApp')">
+        <label class="switch"><input type="checkbox" id="showWhatsApp" checked onchange="toggleField('whatsapp')"><span class="slider"></span></label>
         <label for="showWhatsApp">WhatsApp</label>
       </div>
       <div class="field-content" id="whatsappContent">
-        <label>WhatsApp Link Text</label>
+        <label for="waTextOption">Link text</label>
         <select id="waTextOption" onchange="toggleCustomWA()">
           <option value="WhatsApp">WhatsApp</option>
           <option value="Chat on WhatsApp">Chat on WhatsApp</option>
-          <option value="custom">Custom...</option>
+          <option value="custom">Custom…</option>
         </select>
-        <input type="text" id="customWAText" placeholder="Enter custom text" style="display: none;" oninput="updateSignature()">
+        <input type="text" id="customWAText" placeholder="Enter custom text" style="display:none; margin-top:10px;" oninput="updateSignature()">
+        <p class="note" style="margin-bottom:0;">Uses your mobile number and country code above.</p>
       </div>
     </div>
 
     <div class="field-group">
       <div class="field-header">
-        <input type="checkbox" id="showLinkedIn" checked onchange="toggleField('LinkedIn')">
+        <label class="switch"><input type="checkbox" id="showLinkedIn" checked onchange="toggleField('linkedin')"><span class="slider"></span></label>
         <label for="showLinkedIn">LinkedIn</label>
       </div>
       <div class="field-content" id="linkedinContent">
-        <label>LinkedIn Link Text</label>
+        <label for="linkedinTextOption">Link text</label>
         <select id="linkedinTextOption" onchange="toggleCustomLinkedIn()">
           <option value="LinkedIn">LinkedIn</option>
           <option value="handle">Show my handle</option>
-          <option value="custom">Custom...</option>
+          <option value="custom">Custom…</option>
         </select>
-        <input type="text" id="customLinkedInText" placeholder="Enter custom text" style="display: none;" oninput="updateSignature()">
-        
-        <label>LinkedIn Handle (e.g. benyamin-asg)</label>
-        <input type="text" id="inputLinkedin" placeholder="your-profile-id" oninput="updateSignature()">
+        <input type="text" id="customLinkedInText" placeholder="Enter custom text" style="display:none; margin-top:10px;" oninput="updateSignature()">
+        <label for="inputLinkedin">LinkedIn handle</label>
+        <input type="text" id="inputLinkedin" placeholder="e.g. benyamin-asg" oninput="updateSignature()">
       </div>
     </div>
 
     <div class="field-group">
       <div class="field-header">
-        <input type="checkbox" id="showLogo" checked onchange="toggleField('logo')">
-        <label for="showLogo">Logo/Image</label>
+        <label class="switch"><input type="checkbox" id="showWebsite" checked onchange="toggleField('website')"><span class="slider"></span></label>
+        <label for="showWebsite">Website</label>
+      </div>
+      <div class="field-content" id="websiteContent">
+        <input type="text" id="inputWebsite" placeholder="arda.bio" oninput="updateSignature()">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-header">
+        <label class="switch"><input type="checkbox" id="showLogo" checked onchange="toggleField('logo')"><span class="slider"></span></label>
+        <label for="showLogo">Logo / photo</label>
       </div>
       <div class="field-content" id="logoContent">
         <div class="image-option">
           <input type="radio" name="imageOption" id="useDefault" value="default" checked onchange="toggleImageOption()">
-          <label for="useDefault">Use Arda Logo</label>
+          <label for="useDefault">Use Arda logo</label>
         </div>
         <div class="image-option">
           <input type="radio" name="imageOption" id="useCustom" value="custom" onchange="toggleImageOption()">
-          <label for="useCustom">Upload Your Photo (max 50KB)</label>
+          <label for="useCustom">Upload your photo (auto-compressed)</label>
         </div>
-        <input type="file" id="imageUpload" accept="image/*" style="display: none; margin-top: 10px;" onchange="handleImageUpload(event)">
-        <p class="note" id="imageStatus"></p>
+        <input type="file" id="imageUpload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+        <p class="note" id="imageStatus" style="margin-bottom:0;"></p>
       </div>
     </div>
 
-    <button onclick="copyToClipboard()">2. Copy Signature</button>
-    <p class="note" id="statusMsg">Click to copy, then paste into Outlook/Gmail signature settings.</p>
+    <div class="actions">
+      <div class="step-label" style="margin:6px 0 0;">Step 2</div>
+      <button class="btn btn-primary" id="copyBtn" onclick="copyToClipboard()">Copy signature</button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="copyHtmlSource()">Copy HTML code</button>
+        <button class="btn btn-secondary" onclick="downloadHtml()">Download .htm</button>
+      </div>
+      <p class="note" id="statusMsg" style="margin-top:2px;">Copy, then paste into Gmail or Outlook signature settings. Use “Copy HTML code” if your client has an HTML editor.</p>
+      <button class="btn-ghost" onclick="resetForm()">Reset all fields</button>
+    </div>
   </div>
 
-  <div class="preview-pane">
-    <h2>Preview</h2>
-    <div id="signatureRender" style="border: 1px dashed #ccc; padding: 20px; background: #EDEADC;">
-      
-      <table style="font-family: 'Space Grotesk', 'Courier New', monospace; color: #000000; letter-spacing: -0.2px; width: 320px;" cellpadding="0" cellspacing="0">
-        <tr>
-          <td style="padding-bottom: 5px;">
-            <span id="sigName" style="font-weight: 800; font-size: 18px; text-transform: uppercase; color: #000000;">BENYAMIN ASGHARNEZHAD</span>
-          </td>
-        </tr>
-        <tr>
-          <td style="border-top: 4px solid #000000; padding-top: 10px; padding-bottom: 5px;"></td>
-        </tr>
-        <tr>
-          <td style="padding-bottom: 2px;">
-            <span id="sigTitle" style="font-weight: 700; font-size: 13px; color: #000;">Process Engineer</span>
-            <span style="color: #666; font-size: 13px;"> @ Arda Biomaterials</span>
-          </td>
-        </tr>
-        <tr id="rowSub">
-          <td style="padding-bottom: 12px;">
-             <span id="sigSub" style="font-size: 11px; color: #777; font-style: italic;">Research Assistant, UCL</span>
-          </td>
-        </tr>
-        <tr id="rowContact">
-          <td style="font-size: 12px; line-height: 1.6; color: #000;">
-            <span id="contactEmail" style="display: inline;">
-              <strong style="font-size: 14px;">E :: </strong> 
-              <a id="sigEmailLink" href="mailto:email@arda.bio" style="text-decoration: none; color: #000; border-bottom: 1px dotted #000;">email@arda.bio</a><br>
-            </span>
-            
-            <span id="contactMobile" style="display: inline;">
-              <strong style="font-size: 14px;">M :: </strong> 
-              <a id="sigMobileLink" href="tel:+447000000000" style="text-decoration: none; color: #000;">+44 7000 000 000</a><br>
-            </span>
-            
-            <span id="contactWhatsApp" style="display: inline;">
-              <strong style="font-size: 14px;">WA :: </strong> 
-              <a id="sigWhatsAppLink" href="#" style="text-decoration: none; color: #000;">WhatsApp</a><br>
-            </span>
-            
-            <span id="contactLinkedIn" style="display: inline;">
-              <strong style="font-size: 14px;">L :: </strong> 
-              <a id="sigLinkedinLink" href="#" style="text-decoration: none; color: #000;">LinkedIn</a>
-            </span>
-          </td>
-        </tr>
-        <tr id="rowLogo">
-          <td style="padding-top: 15px;">
-            <img id="sigImage" src="https://github.com/Benorwho/assets/blob/main/arda%20black%20logo-min.jpg?raw=true" 
-             width="80" 
-             height="80" 
-             style="display: block; width: 80px; height: 80px; object-fit: contain; border-radius: 2px;" 
-             alt="Logo">
-          </td>
-        </tr>
-      </table>
+  <div class="card preview-pane">
+    <div class="preview-toolbar">
+      <div>
+        <div class="step-label" style="margin-bottom:6px;">Live preview</div>
+        <h2 style="margin:0;">Your signature</h2>
       </div>
+      <div class="swatches" role="group" aria-label="Preview background">
+        <span>Inbox:</span>
+        <button class="swatch active" title="Light (white)" style="background:#FFFFFF;" onclick="setPreviewBg(this,'#FFFFFF')"></button>
+        <button class="swatch" title="Arda cream" style="background:#EDEADC;" onclick="setPreviewBg(this,'#EDEADC')"></button>
+        <button class="swatch" title="Cool grey" style="background:#E4EDF0;" onclick="setPreviewBg(this,'#E4EDF0')"></button>
+        <button class="swatch" title="Dark" style="background:#3A3230;" onclick="setPreviewBg(this,'#3A3230')"></button>
+      </div>
+    </div>
+
+    <div id="previewSurface" style="background:#FFFFFF;">
+      <div id="signatureRender">
+        <table style="font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #3A3230; letter-spacing: -0.1px; width: 340px;" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td style="padding-bottom: 6px;">
+              <span id="sigName" style="font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: 0.4px; color: #3A3230;">BENYAMIN ASGHARNEZHAD</span>
+              <span id="sigPronouns" style="font-weight: 500; font-size: 11px; color: #A3AEBF; display: none;"></span>
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top: 3px solid #C09826; font-size: 0; line-height: 0; padding-top: 10px;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-bottom: 2px;">
+              <span id="sigTitle" style="font-weight: 700; font-size: 13px; color: #451E28;">Process Engineer</span>
+              <span style="color: #6E635E; font-size: 13px;"> @ <span id="sigCompany">Arda Biomaterials</span></span>
+            </td>
+          </tr>
+          <tr id="rowSub">
+            <td style="padding-bottom: 12px;">
+              <span id="sigSub" style="font-size: 11px; color: #6E635E; font-style: italic;">Research Assistant, UCL</span>
+            </td>
+          </tr>
+          <tr id="rowContact">
+            <td style="font-size: 12px; line-height: 1.7; color: #3A3230; padding-top: 2px;">
+              <span id="contactEmail">
+                <strong style="font-size: 12px; color: #C09826; letter-spacing: 0.5px;">E&nbsp;::</strong>&nbsp;
+                <a id="sigEmailLink" href="mailto:name@arda.bio" style="text-decoration: none; color: #3A3230; border-bottom: 1px dotted #C09826;">name@arda.bio</a><br>
+              </span>
+              <span id="contactMobile">
+                <strong style="font-size: 12px; color: #C09826; letter-spacing: 0.5px;">M&nbsp;::</strong>&nbsp;
+                <a id="sigMobileLink" href="tel:+447000000000" style="text-decoration: none; color: #3A3230;">+44 7000 000 000</a><br>
+              </span>
+              <span id="contactWhatsApp">
+                <strong style="font-size: 12px; color: #C09826; letter-spacing: 0.5px;">WA&nbsp;::</strong>&nbsp;
+                <a id="sigWhatsAppLink" href="#" style="text-decoration: none; color: #3A3230; border-bottom: 1px dotted #C09826;">WhatsApp</a><br>
+              </span>
+              <span id="contactLinkedIn">
+                <strong style="font-size: 12px; color: #C09826; letter-spacing: 0.5px;">L&nbsp;::</strong>&nbsp;
+                <a id="sigLinkedinLink" href="#" style="text-decoration: none; color: #3A3230; border-bottom: 1px dotted #C09826;">LinkedIn</a><br>
+              </span>
+              <span id="contactWebsite">
+                <strong style="font-size: 12px; color: #C09826; letter-spacing: 0.5px;">W&nbsp;::</strong>&nbsp;
+                <a id="sigWebsiteLink" href="https://arda.bio" style="text-decoration: none; color: #3A3230; border-bottom: 1px dotted #C09826;">arda.bio</a>
+              </span>
+            </td>
+          </tr>
+          <tr id="rowLogo">
+            <td style="padding-top: 15px;">
+              <img id="sigImage" src="https://github.com/Benorwho/assets/blob/main/arda%20black%20logo-min.jpg?raw=true"
+                width="80" height="80"
+                style="display: block; width: 80px; height: 80px; object-fit: contain; border-radius: 2px;"
+                alt="Arda Biomaterials">
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <p class="note">The signature uses inline styles and a table layout so it renders correctly in Gmail, Outlook, and Apple Mail. Email clients that don’t support the Inter font will fall back to Helvetica/Arial.</p>
   </div>
 </div>
 
 <script>
+  const DEFAULT_LOGO = 'https://github.com/Benorwho/assets/blob/main/arda%20black%20logo-min.jpg?raw=true';
+  const STORAGE_KEY = 'arda-signature-state-v1';
   let customImageData = null;
 
+  const TEXT_INPUT_IDS = ['inputName','inputTitle','inputCompany','inputPronouns','inputSub','inputEmail','inputPhone','customWAText','customLinkedInText','inputLinkedin','inputWebsite'];
+  const SELECT_IDS = ['countryCode','waTextOption','linkedinTextOption'];
+  const CHECKBOX_IDS = ['showSub','showEmail','showMobile','showWhatsApp','showLinkedIn','showWebsite','showLogo'];
+
+  // Maps the toggle key to its checkbox id ('whatsapp' -> 'showWhatsApp')
+  const FIELD_CHECKBOX = {
+    sub: 'showSub', email: 'showEmail', mobile: 'showMobile',
+    whatsapp: 'showWhatsApp', linkedin: 'showLinkedIn',
+    website: 'showWebsite', logo: 'showLogo'
+  };
+
   function toggleField(field) {
-    // This constructs the ID: 'show' + 'WhatsApp' -> 'showWhatsApp'
-    const checkbox = document.getElementById('show' + field.charAt(0).toUpperCase() + field.slice(1));
-    const content = document.getElementById(field.toLowerCase() + 'Content'); // Fixed to handle mixed case
-    
-    if (checkbox.checked) {
-      content.classList.remove('disabled');
-    } else {
-      content.classList.add('disabled');
-    }
-    
+    const checkbox = document.getElementById(FIELD_CHECKBOX[field]);
+    const content = document.getElementById(field + 'Content');
+    content.classList.toggle('disabled', !checkbox.checked);
     updateSignature();
+  }
+
+  function toggleTheme() {
+    const root = document.documentElement;
+    const dark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    document.getElementById('themeToggle').textContent = dark ? '◐ Dark mode' : '◑ Light mode';
+    try { localStorage.setItem('arda-signature-theme', dark ? 'light' : 'dark'); } catch (e) {}
+  }
+
+  function setPreviewBg(btn, color) {
+    document.getElementById('previewSurface').style.background = color;
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
   }
 
   function toggleImageOption() {
     const useCustom = document.getElementById('useCustom').checked;
     const uploadInput = document.getElementById('imageUpload');
-    const imageStatus = document.getElementById('imageStatus');
-    
-    if (useCustom) {
-      uploadInput.style.display = 'block';
-    } else {
-      uploadInput.style.display = 'none';
-      imageStatus.innerHTML = '';
+    uploadInput.style.display = useCustom ? 'block' : 'none';
+    if (!useCustom) {
+      document.getElementById('imageStatus').innerHTML = '';
       customImageData = null;
-      document.getElementById('sigImage').src = 'https://github.com/Benorwho/assets/blob/main/arda%20black%20logo-min.jpg?raw=true';
+      document.getElementById('sigImage').src = DEFAULT_LOGO;
+    } else if (customImageData) {
+      document.getElementById('sigImage').src = customImageData;
     }
   }
 
   function toggleCustomWA() {
-    const option = document.getElementById('waTextOption').value;
-    const customInput = document.getElementById('customWAText');
-    
-    if (option === 'custom') {
-      customInput.style.display = 'block';
-    } else {
-      customInput.style.display = 'none';
-    }
+    const custom = document.getElementById('waTextOption').value === 'custom';
+    document.getElementById('customWAText').style.display = custom ? 'block' : 'none';
     updateSignature();
   }
 
   function toggleCustomLinkedIn() {
-    const option = document.getElementById('linkedinTextOption').value;
-    const customInput = document.getElementById('customLinkedInText');
-    
-    if (option === 'custom') {
-      customInput.style.display = 'block';
-    } else {
-      customInput.style.display = 'none';
-    }
+    const custom = document.getElementById('linkedinTextOption').value === 'custom';
+    document.getElementById('customLinkedInText').style.display = custom ? 'block' : 'none';
     updateSignature();
   }
 
   function handleImageUpload(event) {
     const file = event.target.files[0];
     const imageStatus = document.getElementById('imageStatus');
-    
     if (!file) return;
-    
-    if (file.size > 51200) {
-      imageStatus.innerHTML = '<span class="error">❌ Image too large! Must be under 50KB. Try compressing it.</span>';
-      event.target.value = '';
-      return;
-    }
-    
+
     if (!file.type.startsWith('image/')) {
-      imageStatus.innerHTML = '<span class="error">❌ Please upload an image file.</span>';
+      imageStatus.innerHTML = '<span class="error">✕ Please upload an image file.</span>';
       event.target.value = '';
       return;
     }
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      customImageData = e.target.result;
-      document.getElementById('sigImage').src = customImageData;
-      const sizeKB = (file.size / 1024).toFixed(1);
-      imageStatus.innerHTML = `<span class="success">✓ Image uploaded (${sizeKB}KB)</span>`;
+
+    // Small files are embedded as-is; larger ones get downscaled and compressed
+    // so the signature stays lightweight in recipients' inboxes.
+    if (file.size <= 51200) {
+      const reader = new FileReader();
+      reader.onload = e => applyCustomImage(e.target.result, file.size / 1024, false);
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = function() {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 320;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; // JPEG has no alpha channel
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      let quality = 0.85;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+      while (dataUrl.length * 0.75 > 61440 && quality > 0.4) {
+        quality -= 0.1;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+      applyCustomImage(dataUrl, (dataUrl.length * 0.75) / 1024, true);
     };
-    reader.readAsDataURL(file);
+    img.onerror = function() {
+      URL.revokeObjectURL(objectUrl);
+      imageStatus.innerHTML = '<span class="error">✕ Could not read that image. Try a different file.</span>';
+      event.target.value = '';
+    };
+    img.src = objectUrl;
+  }
+
+  function applyCustomImage(dataUrl, sizeKB, compressed) {
+    customImageData = dataUrl;
+    document.getElementById('sigImage').src = dataUrl;
+    document.getElementById('imageStatus').innerHTML =
+      '<span class="success">✓ Image ' + (compressed ? 'compressed to' : 'uploaded') + ' ' + sizeKB.toFixed(1) + ' KB</span>';
+  }
+
+  function cleanPhoneDigits(raw, code) {
+    let digits = raw.replace(/\D/g, '');
+    if (digits.startsWith('00')) digits = digits.substring(2);
+    if (digits.startsWith(code)) digits = digits.substring(code.length);
+    if (digits.startsWith('0')) digits = digits.substring(1);
+    return digits;
+  }
+
+  function formatPhoneDisplay(digits, code) {
+    let grouped = digits;
+    if (digits.length >= 9) {
+      grouped = digits.substring(0, 4) + ' ' + digits.substring(4, 7) + ' ' + digits.substring(7);
+    } else if (digits.length > 5) {
+      grouped = digits.substring(0, 3) + ' ' + digits.substring(3);
+    }
+    return '+' + code + ' ' + grouped;
   }
 
   function updateSignature() {
-    // Get Values
     const name = document.getElementById('inputName').value || 'BENYAMIN ASGHARNEZHAD';
     const title = document.getElementById('inputTitle').value || 'Process Engineer';
+    const company = document.getElementById('inputCompany').value || 'Arda Biomaterials';
+    const pronouns = document.getElementById('inputPronouns').value.trim();
     const sub = document.getElementById('inputSub').value;
     const email = document.getElementById('inputEmail').value || 'name@arda.bio';
     const phone = document.getElementById('inputPhone').value || '07000 000000';
-    const linkedin = document.getElementById('inputLinkedin').value;
+    const code = document.getElementById('countryCode').value;
+    const linkedin = document.getElementById('inputLinkedin').value.trim();
+    const website = (document.getElementById('inputWebsite').value || 'arda.bio').trim();
 
-    // Update Text Fields
     document.getElementById('sigName').innerText = name;
     document.getElementById('sigTitle').innerText = title;
-    
-    // Toggle Secondary Role
+    document.getElementById('sigCompany').innerText = company;
+
+    const pronounsEl = document.getElementById('sigPronouns');
+    if (pronouns) {
+      pronounsEl.innerText = '(' + pronouns + ')';
+      pronounsEl.style.display = 'inline';
+    } else {
+      pronounsEl.style.display = 'none';
+    }
+
     const showSub = document.getElementById('showSub').checked;
     const rowSub = document.getElementById('rowSub');
-    if (showSub && sub.trim() !== "") {
-      rowSub.style.display = "table-row";
+    if (showSub && sub.trim() !== '') {
+      rowSub.style.display = 'table-row';
       document.getElementById('sigSub').innerText = sub;
     } else {
-      rowSub.style.display = "none";
+      rowSub.style.display = 'none';
     }
 
-    // Toggle Email
     const showEmail = document.getElementById('showEmail').checked;
     const contactEmail = document.getElementById('contactEmail');
+    contactEmail.style.display = showEmail ? 'inline' : 'none';
     if (showEmail) {
-      contactEmail.style.display = "inline";
       const emailLink = document.getElementById('sigEmailLink');
       emailLink.innerText = email;
-      emailLink.href = "mailto:" + email;
-    } else {
-      contactEmail.style.display = "none";
+      emailLink.href = 'mailto:' + email;
     }
 
-    // Toggle Mobile
+    const digits = cleanPhoneDigits(phone, code);
+
     const showMobile = document.getElementById('showMobile').checked;
     const contactMobile = document.getElementById('contactMobile');
+    contactMobile.style.display = showMobile ? 'inline' : 'none';
     if (showMobile) {
-      contactMobile.style.display = "inline";
-      let cleanPhone = phone.replace(/\D/g, '');
-      if (cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(1);
-      if (cleanPhone.startsWith('44')) cleanPhone = cleanPhone.substring(2);
-      
-      let displayPhone = "+44 ";
-      if (cleanPhone.length >= 10) {
-        displayPhone += cleanPhone.substring(0, 4) + " " + cleanPhone.substring(4, 7) + " " + cleanPhone.substring(7);
-      } else {
-        displayPhone += cleanPhone;
-      }
-      
       const mobileEl = document.getElementById('sigMobileLink');
-      mobileEl.href = "tel:+44" + cleanPhone;
-      mobileEl.innerText = displayPhone;
-    } else {
-      contactMobile.style.display = "none";
+      mobileEl.href = 'tel:+' + code + digits;
+      mobileEl.innerText = formatPhoneDisplay(digits, code);
     }
 
-    // Toggle WhatsApp
     const showWhatsApp = document.getElementById('showWhatsApp').checked;
     const contactWhatsApp = document.getElementById('contactWhatsApp');
+    contactWhatsApp.style.display = showWhatsApp ? 'inline' : 'none';
     if (showWhatsApp) {
-      contactWhatsApp.style.display = "inline";
-      let cleanPhone = phone.replace(/\D/g, '');
-      if (cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(1);
-      if (cleanPhone.startsWith('44')) cleanPhone = cleanPhone.substring(2);
-      
-      const waLink = "https://wa.me/44" + cleanPhone;
       let waText = document.getElementById('waTextOption').value;
       if (waText === 'custom') {
         waText = document.getElementById('customWAText').value || 'WhatsApp';
       }
-      
       const waEl = document.getElementById('sigWhatsAppLink');
-      waEl.href = waLink;
+      waEl.href = 'https://wa.me/' + code + digits;
       waEl.innerText = waText;
-    } else {
-      contactWhatsApp.style.display = "none";
     }
 
-    // Toggle LinkedIn
     const showLinkedIn = document.getElementById('showLinkedIn').checked;
     const contactLinkedIn = document.getElementById('contactLinkedIn');
+    contactLinkedIn.style.display = showLinkedIn ? 'inline' : 'none';
     if (showLinkedIn) {
-      contactLinkedIn.style.display = "inline";
       const liLink = document.getElementById('sigLinkedinLink');
-      liLink.href = "https://linkedin.com/in/" + linkedin;
-      
+      liLink.href = 'https://linkedin.com/in/' + (linkedin || '');
       let liText = document.getElementById('linkedinTextOption').value;
       if (liText === 'handle') {
         liText = linkedin || 'LinkedIn';
       } else if (liText === 'custom') {
         liText = document.getElementById('customLinkedInText').value || 'LinkedIn';
       }
-      
       liLink.innerText = liText;
-    } else {
-      contactLinkedIn.style.display = "none";
     }
 
-    // Toggle Logo
+    const showWebsite = document.getElementById('showWebsite').checked;
+    const contactWebsite = document.getElementById('contactWebsite');
+    contactWebsite.style.display = showWebsite ? 'inline' : 'none';
+    if (showWebsite) {
+      const webLink = document.getElementById('sigWebsiteLink');
+      webLink.href = website.startsWith('http') ? website : 'https://' + website;
+      webLink.innerText = website.replace(/^https?:\/\//, '');
+    }
+
     const showLogo = document.getElementById('showLogo').checked;
-    const rowLogo = document.getElementById('rowLogo');
-    if (showLogo) {
-      rowLogo.style.display = "table-row";
-    } else {
-      rowLogo.style.display = "none";
-    }
+    document.getElementById('rowLogo').style.display = showLogo ? 'table-row' : 'none';
 
-    // Hide contact row if all contacts are hidden
     const rowContact = document.getElementById('rowContact');
-    if (!showEmail && !showMobile && !showWhatsApp && !showLinkedIn) {
-      rowContact.style.display = "none";
-    } else {
-      rowContact.style.display = "table-row";
+    const anyContact = showEmail || showMobile || showWhatsApp || showLinkedIn || showWebsite;
+    rowContact.style.display = anyContact ? 'table-row' : 'none';
+
+    saveState();
+  }
+
+  // Returns the signature markup with hidden rows removed, ready for email clients.
+  function getSignatureHTML() {
+    const clone = document.getElementById('signatureRender').cloneNode(true);
+    clone.querySelectorAll('[style*="display: none"], [style*="display:none"]').forEach(el => el.remove());
+    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    return clone.innerHTML.trim();
+  }
+
+  function flashButton(btn, text, revertText) {
+    btn.innerText = text;
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerText = revertText;
+      btn.classList.remove('copied');
+    }, 2500);
+  }
+
+  async function copyToClipboard() {
+    const btn = document.getElementById('copyBtn');
+    const html = getSignatureHTML();
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([document.getElementById('signatureRender').innerText], { type: 'text/plain' })
+        })]);
+      } else {
+        legacyCopy();
+      }
+      flashButton(btn, '✓ Copied — paste into your email client', 'Copy signature');
+    } catch (err) {
+      try {
+        legacyCopy();
+        flashButton(btn, '✓ Copied — paste into your email client', 'Copy signature');
+      } catch (err2) {
+        alert('Unable to copy automatically. Please select the preview and copy manually (Ctrl+C / Cmd+C).');
+      }
     }
   }
 
-  function copyToClipboard() {
+  function legacyCopy() {
     const range = document.createRange();
     const selection = window.getSelection();
-    const node = document.getElementById('signatureRender');
-    
     selection.removeAllRanges();
-    range.selectNodeContents(node);
+    range.selectNodeContents(document.getElementById('signatureRender'));
     selection.addRange(range);
-    
+    document.execCommand('copy');
+    selection.removeAllRanges();
+  }
+
+  async function copyHtmlSource() {
+    const html = getSignatureHTML();
+    const statusMsg = document.getElementById('statusMsg');
     try {
-      document.execCommand('copy');
-      const btn = document.querySelector('button');
-      const originalText = btn.innerText;
-      btn.innerText = "✓ COPIED! Now Paste in Email";
-      btn.style.backgroundColor = "#4CAF50";
-      setTimeout(() => {
-        btn.innerText = originalText;
-        btn.style.backgroundColor = "#000";
-      }, 3000);
+      await navigator.clipboard.writeText(html);
+      statusMsg.innerHTML = '<span class="success">✓ Raw HTML copied — paste it into your email client’s HTML signature editor.</span>';
     } catch (err) {
-      alert('Oops, unable to copy automatically. Please select the signature and copy manually (Ctrl+C).');
+      const ta = document.createElement('textarea');
+      ta.value = html;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      statusMsg.innerHTML = '<span class="success">✓ Raw HTML copied — paste it into your email client’s HTML signature editor.</span>';
     }
+    setTimeout(() => {
+      statusMsg.innerHTML = 'Copy, then paste into Gmail or Outlook signature settings. Use “Copy HTML code” if your client has an HTML editor.';
+    }, 4000);
+  }
+
+  function downloadHtml() {
+    const name = (document.getElementById('inputName').value || 'arda-signature').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const doc = '<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><title>Email signature</title></head><body>\n'
+      + getSignatureHTML() + '\n</body></html>';
+    const blob = new Blob([doc], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name + '-signature.htm';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function saveState() {
+    try {
+      const state = { text: {}, select: {}, check: {} };
+      TEXT_INPUT_IDS.forEach(id => state.text[id] = document.getElementById(id).value);
+      SELECT_IDS.forEach(id => state.select[id] = document.getElementById(id).value);
+      CHECKBOX_IDS.forEach(id => state.check[id] = document.getElementById(id).checked);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* private browsing or storage full — live without persistence */ }
+  }
+
+  function restoreState() {
+    let state;
+    try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return; }
+    if (!state) return;
+    TEXT_INPUT_IDS.forEach(id => { if (state.text && id in state.text) document.getElementById(id).value = state.text[id]; });
+    SELECT_IDS.forEach(id => { if (state.select && id in state.select) document.getElementById(id).value = state.select[id]; });
+    CHECKBOX_IDS.forEach(id => {
+      if (state.check && id in state.check) document.getElementById(id).checked = state.check[id];
+    });
+    Object.keys(FIELD_CHECKBOX).forEach(field => {
+      const checked = document.getElementById(FIELD_CHECKBOX[field]).checked;
+      document.getElementById(field + 'Content').classList.toggle('disabled', !checked);
+    });
+    document.getElementById('customWAText').style.display =
+      document.getElementById('waTextOption').value === 'custom' ? 'block' : 'none';
+    document.getElementById('customLinkedInText').style.display =
+      document.getElementById('linkedinTextOption').value === 'custom' ? 'block' : 'none';
+  }
+
+  function resetForm() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    TEXT_INPUT_IDS.forEach(id => document.getElementById(id).value = '');
+    document.getElementById('countryCode').value = '44';
+    document.getElementById('waTextOption').value = 'WhatsApp';
+    document.getElementById('linkedinTextOption').value = 'LinkedIn';
+    CHECKBOX_IDS.forEach(id => document.getElementById(id).checked = true);
+    Object.keys(FIELD_CHECKBOX).forEach(field =>
+      document.getElementById(field + 'Content').classList.remove('disabled'));
+    document.getElementById('customWAText').style.display = 'none';
+    document.getElementById('customLinkedInText').style.display = 'none';
+    document.getElementById('useDefault').checked = true;
+    toggleImageOption();
+    updateSignature();
   }
 
   // Initialize
-  updateSignature();
+  (function init() {
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('arda-signature-theme'); } catch (e) {}
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('themeToggle').textContent = '◑ Light mode';
+    }
+    restoreState();
+    updateSignature();
+  })();
 </script>
 
 </body>
